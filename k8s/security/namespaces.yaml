@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: auth-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: billing-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: catalog-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: commerce
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: checkout-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: commerce
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: inventory-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: supply
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: notification-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: platform
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: order-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: commerce
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payment-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: payments
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: search-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: discovery
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: user-svc
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    team: platform

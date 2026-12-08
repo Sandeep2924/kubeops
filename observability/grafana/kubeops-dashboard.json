@@ -1,0 +1,54 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "id": null,
+  "panels": [
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum(rate(kubeops_http_requests_total[5m])) by (env)",
+          "legendFormat": "{{env}}"
+        }
+      ],
+      "title": "HTTP Request Rate (req/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum(rate(kubeops_http_errors_total[5m])) by (env)",
+          "legendFormat": "{{env}} errors"
+        }
+      ],
+      "title": "HTTP Error Rate (err/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "Prometheus",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 8 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "kubeops_uptime_seconds",
+          "legendFormat": "{{env}} uptime"
+        }
+      ],
+      "title": "Service Uptime (seconds)",
+      "type": "stat"
+    }
+  ],
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["kubeops", "gitops", "prometheus"],
+  "title": "KubeOps Platform Overview",
+  "uid": "kubeops-overview",
+  "version": 1
+}

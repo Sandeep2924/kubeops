@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KubeOps | Cloud-Native GitOps &amp; Observability Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">K8s</span>
+      <div>
+        <h1>KubeOps Control Plane</h1>
+        <p>Automated GitOps • AWS EKS • Prometheus • Grafana • Zero-Trust RBAC</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-ok" id="health-badge">Cluster Healthy</span>
+      <span class="badge badge-info" id="uptime-badge">Uptime: 0s</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="card kpi">
+        <span class="kpi-label">Total Requests Scraped</span>
+        <strong class="kpi-value" id="kpi-requests">0</strong>
+        <span class="kpi-sub">Live from /metrics</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">HTTP Error Rate</span>
+        <strong class="kpi-value" id="kpi-error-rate">0.00%</strong>
+        <span class="kpi-sub" id="kpi-errors-count">0 errors (Alert &gt; 5%)</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">ArgoCD Environments</span>
+        <strong class="kpi-value">3 / 3 Synced</strong>
+        <span class="kpi-sub">dev • staging • prod</span>
+      </div>
+      <div class="card kpi">
+        <span class="kpi-label">Hardened Namespaces</span>
+        <strong class="kpi-value" id="kpi-ns-count">10</strong>
+        <span class="kpi-sub">PSS Restricted + RBAC + NetPol</span>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <h2>ArgoCD GitOps Environments</h2>
+          <span class="pill">RollingUpdate: maxUnavailable=0</span>
+        </div>
+        <div id="env-list" class="env-list"></div>
+        <form id="deploy-form" class="deploy-form">
+          <select id="deploy-env" aria-label="Target Environment">
+            <option value="dev">dev</option>
+            <option value="staging">staging</option>
+            <option value="prod">prod</option>
+          </select>
+          <input id="deploy-version" type="text" value="1.0.1" placeholder="Image tag (e.g. 1.0.2)" required />
+          <button type="submit" class="btn btn-primary">Trigger Rolling Update</button>
+        </form>
+        <p id="deploy-status" class="status-msg"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Prometheus &amp; Alertmanager Probe</h2>
+          <div class="btn-group">
+            <button id="btn-probe-ok" class="btn btn-secondary">Probe /healthz</button>
+            <button id="btn-probe-err" class="btn btn-danger">Simulate 404 Error</button>
+          </div>
+        </div>
+        <canvas id="metrics-chart" width="540" height="190"></canvas>
+        <pre id="metrics-raw" class="metrics-raw">Loading /metrics...</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Hardened Microservice Namespaces (RBAC &amp; NetworkPolicy)</h2>
+        <span class="pill">Trivy CI Scan: 0 Critical/High</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Namespace</th>
+              <th>Team</th>
+              <th>Pod Security Standard</th>
+              <th>RBAC Policy</th>
+              <th>NetworkPolicy</th>
+            </tr>
+          </thead>
+          <tbody id="ns-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: kubeops-api-monitor
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: kubeops-api
+  namespaceSelector:
+    any: true
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kubeops-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: kubeops.rules
+      rules:
+        - alert: KubeOpsHighErrorRate
+          expr: |
+            sum(rate(kubeops_http_errors_total[5m]))
+            /
+            sum(rate(kubeops_http_requests_total[5m])) > 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "High HTTP error rate on kubeops-api"
+            description: "Error rate exceeded 5% over the last 5 minutes."
+        - alert: KubeOpsPodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total{pod=~"kubeops-api.*"}[10m]) > 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "kubeops-api pod is restarting"
+            description: "Pod {{ $labels.pod }} in {{ $labels.namespace }} is restarting."
+        - alert: KubeOpsServiceDown
+          expr: up{job="kubeops-api"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "kubeops-api target is down"
+            description: "Prometheus cannot scrape kubeops-api in {{ $labels.namespace }}."
