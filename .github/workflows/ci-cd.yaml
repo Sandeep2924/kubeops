@@ -43,7 +43,7 @@ jobs:
           tags: kubeops-api:${{ github.sha }}
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: kubeops-api:${{ github.sha }}
           format: sarif
@@ -82,7 +82,7 @@ jobs:
           done
 
       - name: Run Trivy IaC misconfiguration scan
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
