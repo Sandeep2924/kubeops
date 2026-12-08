@@ -1,7 +1,9 @@
 from http.server import HTTPServer, BaseHTTPRequestHandler
+import hmac
 import json
 import mimetypes
 import os
+import re
 import threading
 import time
 from pathlib import Path
@@ -12,6 +14,9 @@ ERROR_COUNT = 0
 LOCK = threading.Lock()
 APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "dev")
+API_TOKEN = os.getenv("KUBEOPS_API_TOKEN", "")
+MAX_BODY_BYTES = 4096
+SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?$")
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 ENVIRONMENTS = {
@@ -98,7 +103,19 @@ class KubeOpsHandler(BaseHTTPRequestHandler):
             REQUEST_COUNT += 1
 
         if self.path == "/api/deploy":
+            if API_TOKEN and not self._is_authorized():
+                with LOCK:
+                    ERROR_COUNT += 1
+                self._respond_json(401, {"error": "Unauthorized"})
+                return
+
             length = int(self.headers.get("Content-Length", "0"))
+            if length > MAX_BODY_BYTES:
+                with LOCK:
+                    ERROR_COUNT += 1
+                self._respond_json(413, {"error": "Payload too large"})
+                return
+
             raw = self.rfile.read(length) if length > 0 else b"{}"
             try:
                 payload = json.loads(raw.decode("utf-8"))
@@ -109,7 +126,13 @@ class KubeOpsHandler(BaseHTTPRequestHandler):
                 return
 
             env = payload.get("environment", "dev")
-            new_version = payload.get("version", "1.0.1")
+            new_version = str(payload.get("version", "")).strip()
+            if not SEMVER_RE.match(new_version):
+                with LOCK:
+                    ERROR_COUNT += 1
+                self._respond_json(400, {"error": "Version must follow semver (e.g. 1.0.1)"})
+                return
+
             with LOCK:
                 if env not in ENVIRONMENTS:
                     ERROR_COUNT += 1
@@ -134,6 +157,13 @@ class KubeOpsHandler(BaseHTTPRequestHandler):
                 ERROR_COUNT += 1
             self._respond_json(404, {"error": "Not Found"})
 
+    def _is_authorized(self) -> bool:
+        auth = self.headers.get("Authorization", "")
+        if not auth.startswith("Bearer "):
+            return False
+        token = auth[len("Bearer "):].strip()
+        return hmac.compare_digest(token, API_TOKEN)
+
     def _serve_static(self, rel_path: str):
         safe_path = (STATIC_DIR / rel_path).resolve()
         if not str(safe_path).startswith(str(STATIC_DIR.resolve())) or not safe_path.is_file():
@@ -151,6 +181,13 @@ class KubeOpsHandler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'",
+        )
         self.end_headers()
         self.wfile.write(body)
 

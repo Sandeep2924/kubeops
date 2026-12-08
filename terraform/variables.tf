@@ -49,3 +49,9 @@ variable "node_max_size" {
   type        = number
   default     = 6
 }
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "Allowed CIDR blocks for EKS public API endpoint access"
+  type        = list(string)
+  default     = ["10.0.0.0/8"]
+}
