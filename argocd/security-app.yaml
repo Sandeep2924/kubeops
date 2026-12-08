@@ -6,7 +6,7 @@ metadata:
 spec:
   project: kubeops
   source:
-    repoURL: https://github.com/your-org/kubeops.git
+    repoURL: https://github.com/Sandeep2924/kubeops.git
     targetRevision: main
     path: k8s/security
   destination:

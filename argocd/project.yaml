@@ -6,7 +6,7 @@ metadata:
 spec:
   description: KubeOps GitOps Platform Project
   sourceRepos:
-    - https://github.com/your-org/kubeops.git
+    - https://github.com/Sandeep2924/kubeops.git
   destinations:
     - namespace: "kubeops-*"
       server: https://kubernetes.default.svc

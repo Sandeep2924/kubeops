@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: kubeops-api
-          image: ghcr.io/your-org/kubeops-api:1.0.0
+          image: ghcr.io/sandeep2924/kubeops-api:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
